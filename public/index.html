@@ -5,6 +5,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Selçuk Tek Şifre – Giriş</title>
 <link rel="stylesheet" href="/style.css">
+<style>
+  body {
+    background: #faf9f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 24px 16px;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 440px;
+    min-height: auto;
+    padding: 0;
+  }
+  .brand {
+    justify-content: center;
+    text-align: left;
+    margin-bottom: 24px;
+  }
+  .card {
+    border: 1px solid #ece8da;
+    box-shadow: 0 8px 28px rgba(28, 34, 48, 0.06);
+    padding: 28px;
+  }
+  .auth-foot {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 20px;
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -19,9 +51,9 @@
 
   <!-- GİRİŞ -->
   <form class="card" id="loginView">
-    <h2 style="margin-top:0">Giriş Yap</h2>
+    <h2 style="margin-top:0;font-size:21px">Giriş Yap</h2>
     <label for="l_id">Kullanıcı adı veya e-posta</label>
-    <input id="l_id" autocomplete="username" required>
+    <input id="l_id" autocomplete="username" placeholder="ornek@ogr.selcuk.edu.tr" required>
     <label for="l_pw">Şifre</label>
     <input id="l_pw" type="password" autocomplete="current-password" required>
     <button class="primary" type="submit">Giriş Yap</button>
@@ -47,6 +79,10 @@
         <option value="staff">İdari personel</option>
       </select>
     </div>
+    <label for="r_faculty">Fakülte / Birim</label>
+    <input id="r_faculty" placeholder="Örn: Teknoloji Fakültesi" required>
+    <label for="r_no" id="r_noLabel">Öğrenci Numarası</label>
+    <input id="r_no" placeholder="Örn: 210101001" required>
     <label for="r_user">Kullanıcı adı</label>
     <input id="r_user" autocomplete="username" required>
     <label for="r_pw">Şifre</label>
@@ -71,7 +107,7 @@
     <div class="links"><button type="button" class="link" data-go="loginView">← Girişe dön</button></div>
   </form>
 
-  <!-- YENİ ŞİFRE (e-postadaki bağlantıdan gelince açılır) -->
+  <!-- YENİ ŞİFRE -->
   <form class="card hidden" id="resetView">
     <h2 style="margin-top:0">Yeni Şifre Belirle</h2>
     <label for="n_pw">Yeni şifre</label>
@@ -84,20 +120,29 @@
     <div class="links"><button type="button" class="link" data-go="loginView">← Girişe dön</button></div>
   </form>
 
+  <p class="auth-foot">Selçuk Üniversitesi · Bilgi İşlem Daire Başkanlığı</p>
+
 </div>
 <script>
 const $ = id => document.getElementById(id);
 const views = ['loginView', 'registerView', 'forgotView', 'resetView'];
+const params = new URLSearchParams(location.search);
+const nextUrl = params.get('next');
+
 const errors = {
   hatali_giris: 'Kullanıcı adı veya şifre hatalı.',
   cok_fazla_deneme: 'Çok fazla deneme yaptınız. Lütfen 15 dakika sonra tekrar deneyin.',
   sunucu_hatasi: 'Sunucu hatası. Lütfen daha sonra tekrar deneyin.',
-  eksik_bilgi: 'Lütfen tüm alanları doldurun.'
+  eksik_bilgi: 'Lütfen tüm alanları doldurun.',
+  baglanti_hatasi: 'Sunucuya bağlanılamadı. Sunucunun çalıştığından emin olun.'
 };
+
+function afterLoginTarget() {
+  return (nextUrl && nextUrl.startsWith('/') && !nextUrl.startsWith('//')) ? nextUrl : '/portal.html';
+}
 
 function show(id) {
   views.forEach(v => $(v).classList.toggle('hidden', v !== id));
-    // Ekran değişince şifre alanları tekrar gizli olsun
   document.querySelectorAll('.pw').forEach(w => {
     w.querySelector('input').type = 'password';
     w.querySelector('button').textContent = 'Göster';
@@ -107,7 +152,6 @@ function show(id) {
 }
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
 
-// Her şifre alanının yanına "Göster / Gizle" düğmesi ekle
 document.querySelectorAll('input[type=password]').forEach(inp => {
   const wrap = document.createElement('div');
   wrap.className = 'pw';
@@ -129,48 +173,50 @@ document.querySelectorAll('input[type=password]').forEach(inp => {
 function say(id, text, ok) { const m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
 
 async function post(url, body) {
-  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  const data = await r.json().catch(() => ({}));
-  return { ok: r.ok, status: r.status, data };
+  try {
+    const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, data };
+  } catch {
+    return { ok: false, status: 0, data: { error: 'baglanti_hatasi' } };
+  }
 }
 const errText = d => d.message || errors[d.error] || 'İşlem başarısız.';
 
-// Giriş
 $('loginView').onsubmit = async e => {
   e.preventDefault();
   const btn = e.submitter; btn.disabled = true;
-  const r = await post('/api/login', { username: $('l_id').value, password: $('l_pw').value });
+  const r = await post('/api/login', { username: $('l_id').value.trim(), password: $('l_pw').value });
   btn.disabled = false;
-  if (r.ok) { $('l_pw').value = ''; location.href = '/portal.html'; }
+  if (r.ok) { $('l_pw').value = ''; location.href = afterLoginTarget(); }
   else say('l_msg', errText(r.data), false);
 };
 
-// Kayıt
 $('registerView').onsubmit = async e => {
   e.preventDefault();
   if ($('r_pw').value !== $('r_pw2').value) return say('r_msg', 'Şifreler aynı değil.', false);
+  const isStaff = !$('r_roleBox').classList.contains('hidden');
   const btn = e.submitter; btn.disabled = true;
   const r = await post('/api/register', {
     fullName: $('r_name').value, email: $('r_email').value, username: $('r_user').value, password: $('r_pw').value,
-    role: $('r_role').value
+    role: isStaff ? $('r_role').value : 'student', faculty: $('r_faculty').value, no: $('r_no').value
   });
   btn.disabled = false;
   if (r.ok) {
-    e.target.reset();
-    show('loginView');
+    e.target.reset(); updateRoleBox(); show('loginView');
     say('l_msg', 'Kayıt başarılı. Şimdi giriş yapabilirsiniz.', true);
   } else say('r_msg', errText(r.data), false);
 };
 
-// E-posta @ogr. ile bitmiyorsa personel için "görev türü" seçimini göster
 function updateRoleBox() {
   const v = $('r_email').value.trim().toLowerCase();
   const isStaffMail = v.includes('@') && !v.endsWith('@ogr.selcuk.edu.tr') && v.endsWith('selcuk.edu.tr');
   $('r_roleBox').classList.toggle('hidden', !isStaffMail);
+  $('r_noLabel').textContent = isStaffMail ? 'Personel Sicil Numarası' : 'Öğrenci Numarası';
+  $('r_no').placeholder = isStaffMail ? 'Örn: A-1034 veya P-4521' : 'Örn: 210101001';
 }
 $('r_email').addEventListener('input', updateRoleBox);
 
-// Şifremi unuttum
 $('forgotView').onsubmit = async e => {
   e.preventDefault();
   const btn = e.submitter; btn.disabled = true;
@@ -178,7 +224,6 @@ $('forgotView').onsubmit = async e => {
   btn.disabled = false;
   if (!r.ok) return say('f_msg', errText(r.data), false);
   say('f_msg', 'Bu bilgiyle eşleşen bir hesap varsa, şifre sıfırlama bağlantısı e-postasına gönderildi.', true);
-  // Sadece geliştirme modunda sunucu bağlantıyı cevaba ekler (e-posta altyapısı olmadığı için)
   if (r.data.devLink) {
     $('f_dev').classList.remove('hidden');
     $('f_dev').innerHTML = '<b>Geliştirme modu:</b> e-posta servisi olmadığı için bağlantı burada: ';
@@ -187,8 +232,7 @@ $('forgotView').onsubmit = async e => {
   }
 };
 
-// Yeni şifre
-const token = new URLSearchParams(location.search).get('token');
+const token = params.get('token');
 if (token) show('resetView');
 $('resetView').onsubmit = async e => {
   e.preventDefault();
@@ -197,15 +241,24 @@ $('resetView').onsubmit = async e => {
   const r = await post('/api/reset', { token, password: $('n_pw').value });
   btn.disabled = false;
   if (r.ok) {
-    history.replaceState(null, '', '/');
-    e.target.reset();
-    show('loginView');
+    history.replaceState(null, '', '/'); e.target.reset(); show('loginView');
     say('l_msg', 'Şifreniz değişti. Yeni şifrenizle giriş yapabilirsiniz.', true);
   } else say('n_msg', errText(r.data), false);
 };
 
-// Zaten giriş yapılmışsa direkt menüye git
-if (!token) fetch('/api/me').then(r => { if (r.ok) location.href = '/portal.html'; });
+fetch('/api/config').then(r => r.json()).then(cfg => {
+  if (cfg.mode === 'ldap') {
+    document.querySelectorAll('.hint').forEach(el => { if (el.textContent.includes('Demo hesaplar')) el.remove(); });
+    const regBtn = document.querySelector('[data-go="registerView"]');
+    if (regBtn) regBtn.remove();
+    const forgotBtn = document.querySelector('[data-go="forgotView"]');
+    if (forgotBtn && cfg.bidbPasswordUrl) {
+      forgotBtn.onclick = () => window.open(cfg.bidbPasswordUrl, '_blank', 'noopener');
+    }
+  }
+}).catch(() => {});
+
+if (!token) fetch('/api/me').then(r => { if (r.ok) location.href = afterLoginTarget(); });
 </script>
 </body>
 </html>

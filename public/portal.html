@@ -5,181 +5,144 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Selçuk Tek Şifre – Uygulamalar</title>
 <link rel="stylesheet" href="/style.css">
+<script src="https://unpkg.com/lucide@latest"></script>
 <style>
   body { background:#faf9f5; }
-  .p-wrap {  max-width: 1380px;
-  width: calc(100% - 64px);
-  margin: 0 auto;
-  padding: 24px 0 64px; }
+  .p-wrap { max-width: 1380px; width: calc(100% - 64px); margin: 0 auto; padding: 24px 0 64px; }
 
-  /* Üst çubuk */
   .p-bar { display:flex; align-items:center; gap:12px; padding-bottom:18px; border-bottom:1px solid #ece8da; }
   .p-bar .logo { height:40px; width:auto; }
   .p-brand { font-weight:700; font-size:15px; letter-spacing:.2px; }
   .p-brand small { display:block; font-weight:400; color:var(--muted); font-size:12px; letter-spacing:0; }
   .p-spacer { flex:1; }
-  .p-user { display:flex; align-items:center; gap:10px; font-size:13px; text-align:right; line-height:1.3; }
-  .p-user b { display:block; font-size:14px; }
-  .p-user span { color:var(--muted); }
-  .p-out { white-space:nowrap; border:1px solid #e3dec9; background:#fff; border-radius:999px; padding:8px 14px; font-size:13px; cursor:pointer; color:var(--text); }
+
+  .p-user-btn {
+    display:flex; align-items:center; gap:10px; font-size:13px; text-align:right; line-height:1.3;
+    background:#fff; border:1px solid #e3dec9; border-radius:999px; padding:6px 14px 6px 16px;
+    cursor:pointer; color:var(--text); font-family:inherit; transition:border-color .15s, background .15s;
+  }
+  .p-user-btn:hover { border-color:var(--yellow); background:#fffdf4; }
+  .p-user-btn b { display:block; font-size:13.5px; text-transform:capitalize; }
+  .p-user-btn span { color:var(--muted); font-size:12px; }
+  .p-avatar {
+    width:32px; height:32px; border-radius:50%; background:#fff6cf; color:#7a5c00;
+    display:grid; place-items:center; font-weight:700; font-size:13px; flex:none;
+  }
+
+  .p-out { white-space:nowrap; border:1px solid #e3dec9; background:#fff; border-radius:999px; padding:9px 15px; font-size:13px; cursor:pointer; color:var(--text); }
   .p-out:hover { background:#f4f0e0; }
 
-  /* Karşılama */
   .p-hero { padding:36px 0 22px; }
   .p-hero h1 { font-size:34px; line-height:1.15; margin:0 0 8px; letter-spacing:-.5px; }
-  .p-hero h1 em { font-style:normal; }
+  .p-hero h1 em { font-style:normal; text-transform:capitalize; }
   .p-hero p { margin:0; color:var(--muted); font-size:16px; }
 
   .p-search { position:relative; margin:22px 0 14px; }
   .p-search input { width:100%; padding:16px 54px 16px 48px; border:1px solid #e3dec9; border-radius:16px; font-size:16px; background:#fff; }
   .p-search input:focus { outline:2px solid var(--yellow); border-color:var(--yellow); }
-  .p-search .gl { position:absolute; left:17px; top:50%; transform:translateY(-50%); font-size:17px; opacity:.55; pointer-events:none; }
+  .p-search .gl { position:absolute; left:17px; top:50%; transform:translateY(-50%); color:#8a8467; display:grid; place-items:center; pointer-events:none; }
   .p-search kbd { position:absolute; right:14px; top:50%; transform:translateY(-50%); border:1px solid #e3dec9; border-bottom-width:2px; border-radius:6px; padding:1px 7px; font-size:12px; color:var(--muted); background:#faf9f5; font-family:inherit; }
 
-  /* Kategori seçici */
   .p-chips { display:flex; gap:8px; overflow-x:auto; padding:4px 0 6px; margin-bottom:6px; scrollbar-width:none; }
   .p-chips::-webkit-scrollbar { display:none; }
   .p-chip { flex:none; border:1px solid #e3dec9; background:#fff; border-radius:999px; padding:8px 16px; font-size:14px; cursor:pointer; color:var(--text); }
   .p-chip:hover { background:#f4f0e0; }
   .p-chip[aria-pressed="true"] { background:var(--yellow); border-color:var(--yellow); font-weight:700; }
 
-  /* Bölümler */
   .p-sec { margin-top:30px; }
   .p-sec h2 { display:flex; align-items:center; gap:12px; margin:0 0 12px; font-size:12px; letter-spacing:1.2px; text-transform:uppercase; color:#8a8467; font-weight:700; }
   .p-sec h2::after { content:""; flex:1; height:1px; background:#ece8da; }
-  .p-list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:10px; }
+  .p-list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(290px, 1fr)); gap:12px; }
 
-  .p-item { position:relative; display:flex; align-items:center; background:#fff; border:1px solid #ece8da; border-radius:16px; transition:border-color .12s, transform .12s, box-shadow .12s; }
-  .p-item:hover { border-color:var(--yellow); box-shadow:0 4px 14px rgba(224,176,0,.14); transform:translateY(-1px); }
-  .p-open { flex:1; min-width:0; display:flex; align-items:center; gap:14px; padding:12px 8px 12px 12px; background:none; border:0; cursor:pointer; text-align:left; font:inherit; color:inherit; border-radius:16px; }
-  .p-ic { flex:none; width:44px; height:44px; border-radius:14px; background:#fff6cf; display:grid; place-items:center; font-size:22px; }
-  .p-name { font-size:15px; font-weight:600; line-height:1.25; overflow:hidden; text-overflow:ellipsis; }
+  .p-item { position:relative; display:flex; align-items:stretch; background:#fff; border:1px solid #ece8da; border-radius:18px; transition:border-color .15s, transform .15s, box-shadow .15s; }
+  .p-item:hover { border-color:var(--yellow); box-shadow:0 6px 18px rgba(224,176,0,.14); transform:translateY(-2px); }
+  .p-open { flex:1; min-width:0; display:flex; align-items:center; gap:14px; padding:14px 8px 14px 14px; background:none; border:0; cursor:pointer; text-align:left; font:inherit; color:inherit; border-radius:18px; }
+  .p-ic { flex:none; width:46px; height:46px; border-radius:14px; background:#fff6cf; color:#7a5c00; display:grid; place-items:center; }
+  .p-ic svg { width:22px; height:22px; stroke-width:2; }
+  .p-meta { flex:1; min-width:0; }
+  .p-title-row { display:flex; align-items:center; gap:6px; margin-bottom:3px; }
+  .p-name { font-size:15px; font-weight:600; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .p-badge { flex:none; font-size:10px; font-weight:700; padding:2px 6px; border-radius:6px; letter-spacing:.3px; }
+  .p-badge.sso { background:#e3f1e6; color:#1e8449; }
+  .p-badge.ext { background:#f1f0ea; color:#6b7280; }
+  .p-desc { font-size:12.5px; color:var(--muted); line-height:1.35; display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; }
+
   .p-open:focus-visible, .p-star:focus-visible { outline:2px solid var(--yellow); outline-offset:2px; }
   .p-item.busy { opacity:.6; pointer-events:none; }
   .p-item.busy .p-name::after { content:" · açılıyor…"; font-weight:400; color:var(--muted); font-size:13px; }
 
-  .p-star { flex:none; border:0; background:none; cursor:pointer; font-size:20px; line-height:1; padding:10px 12px; color:#cfc9b0; border-radius:12px; }
+  .p-star { flex:none; border:0; background:none; cursor:pointer; font-size:20px; line-height:1; padding:10px 12px; color:#cfc9b0; border-radius:12px; align-self:center; }
   .p-star:hover { color:#e0b000; }
   .p-star[aria-pressed="true"] { color:#e0b000; }
 
-  /* Sık kullanılanlar biraz daha vurgulu */
   .p-pins .p-item { background:#fffbe8; border-color:#f3dd85; }
 
   .p-empty { text-align:center; color:var(--muted); padding:44px 0; font-size:15px; }
   .p-hint { margin-top:34px; font-size:13px; color:var(--muted); text-align:center; }
 
-  .p-toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1c2230; color:#fff; padding:12px 18px; border-radius:12px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; }
+  .p-toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); z-index:60; background:#1c2230; color:#fff; padding:12px 18px; border-radius:12px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; }
   .p-toast.show { opacity:1; }
 
+  /* HESAP BİLGİLERİ MODALI */
+  .modal-veil {
+    position:fixed; inset:0; background:rgba(28,34,48,.48); z-index:50;
+    display:none; align-items:center; justify-content:center; padding:16px;
+  }
+  .modal-veil.on { display:flex; }
+  .modal-card {
+    width:100%; max-width:500px; max-height:90vh; overflow-y:auto;
+    background:#fff; border-radius:22px; border:1px solid #ece8da;
+    padding:24px; box-shadow:0 20px 50px rgba(0,0,0,.18);
+  }
+  .modal-hd { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; }
+  .modal-hd h3 { margin:0; font-size:19px; }
+  .modal-x {
+    width:36px; height:36px; border-radius:10px; border:1px solid #ece8da;
+    background:#faf9f5; cursor:pointer; font-size:18px; color:var(--text); display:grid; place-items:center;
+  }
+  .modal-x:hover { background:#f0eee7; }
+
+  .acc-head {
+    display:flex; align-items:center; gap:14px; padding:14px; border-radius:16px;
+    background:#fffbe8; border:1px solid #f3dd85; margin-bottom:18px;
+  }
+  .acc-av {
+    width:48px; height:48px; border-radius:14px; background:var(--yellow);
+    color:#1c2230; font-weight:700; font-size:18px; display:grid; place-items:center; flex:none;
+  }
+  .acc-head b { display:block; font-size:16px; text-transform:capitalize; }
+  .acc-head span { font-size:13px; color:#6b6446; }
+
+  .acc-grid { display:grid; gap:0; border:1px solid #ece8da; border-radius:16px; overflow:hidden; margin-bottom:10px; }
+  .acc-row {
+    display:flex; justify-content:space-between; align-items:center; gap:16px;
+    padding:11px 16px; border-bottom:1px solid #f0eee7; font-size:14px;
+  }
+  .acc-row:last-child { border-bottom:0; }
+  .acc-row span { color:var(--muted); display:flex; align-items:center; gap:6px; }
+  .acc-row b { text-align:right; word-break:break-all; color:#2b303d; }
+
+  .acc-lock-note {
+    display:flex; align-items:flex-start; gap:8px; font-size:12px; color:#6b7280;
+    background:#f7f6f0; padding:10px 12px; border-radius:12px; margin-bottom:18px; line-height:1.45;
+  }
+
+  .acc-sec-title { font-size:12.5px; font-weight:700; color:#555; margin:0 0 10px; text-transform:uppercase; letter-spacing:.6px; }
+  .acc-pw-box { background:#faf9f5; border:1px solid #ece8da; border-radius:16px; padding:16px; }
+  .acc-pw-box label { margin-top:10px; }
+  .acc-pw-box label:first-child { margin-top:0; }
+  .acc-pw-box input { padding:11px 13px; font-size:14px; border-radius:12px; }
+  .acc-pw-box button.primary { margin-top:14px; padding:12px; font-size:14px; border-radius:12px; }
+
   @media (max-width:600px) {
-    .p-wrap { padding:14px 14px 48px; }
+    .p-wrap { width:auto; margin:0; padding:14px 14px 48px; }
     .p-hero { padding-top:26px; }
     .p-hero h1 { font-size:27px; }
-    .p-user span, .p-brand small { display:none; }
+    .p-user-btn div, .p-brand small { display:none; }
+    .p-user-btn { padding:4px; }
     .p-search kbd { display:none; }
     .p-list { grid-template-columns:1fr; }
   }
-
-
-/* Geniş portal yerleşimi */
-.p-dashboard {
-  display: grid;
-  grid-template-columns: 210px minmax(0, 1fr) 235px;
-  gap: 22px;
-  align-items: start;
-  margin-top: 24px;
-}
-
-.p-side {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  position: sticky;
-  top: 20px;
-}
-
-.p-side-card {
-  background: #fff;
-  border: 1px solid #ece8da;
-  border-radius: 18px;
-  padding: 18px;
-}
-
-.p-side-card h3 {
-  font-size: 14px;
-  margin: 0 0 14px;
-  color: #353535;
-}
-
-.p-side-card p {
-  font-size: 13px;
-  line-height: 1.7;
-  color: #777;
-  margin: 0;
-}
-
-.p-side-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: #fff6cf;
-  display: grid;
-  place-items: center;
-  font-size: 19px;
-  margin-bottom: 12px;
-}
-
-.p-side-line {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 13px;
-  padding: 9px 0;
-  border-bottom: 1px solid #f0eee7;
-  color: #555;
-}
-
-.p-side-line:last-child {
-  border-bottom: 0;
-}
-
-.p-status-dot {
-  width: 8px;
-  height: 8px;
-  background: #39a66a;
-  border-radius: 50%;
-  flex: none;
-}
-
-.p-main {
-  min-width: 0;
-}
-
-@media (max-width: 1100px) {
-  .p-dashboard {
-    grid-template-columns: minmax(0, 1fr) 230px;
-  }
-  .p-side-left {
-    display: none;
-  }
-}
-
-@media (max-width: 760px) {
-  .p-wrap {
-    width: auto;
-    margin: 0;
-    padding: 14px 14px 48px;
-  }
-
-  .p-dashboard {
-    grid-template-columns: 1fr;
-  }
-
-  .p-side {
-    position: static;
-  }
-}
-
 </style>
 </head>
 <body>
@@ -189,7 +152,10 @@
     <img class="logo" src="/logo.png" alt="Selçuk Üniversitesi" onerror="this.remove()">
     <div class="p-brand">Selçuk Üniversitesi<small>Tek şifre ile tüm uygulamalara giriş</small></div>
     <div class="p-spacer"></div>
-    <div class="p-user"><div><b id="uname"></b><span id="urole"></span></div></div>
+    <button type="button" class="p-user-btn" id="openProfile" title="Hesap bilgilerimi görüntüle">
+      <div><b id="uname"></b><span id="urole"></span></div>
+      <span class="p-avatar" id="uavatar"></span>
+    </button>
     <button class="p-out" id="logout">Çıkış yap</button>
   </header>
 
@@ -197,107 +163,138 @@
     <h1><span id="greet">Merhaba</span>, <em id="first"></em></h1>
     <p id="count"></p>
     <div class="p-search">
-      <span class="gl">🔍</span>
-      <input id="q" type="text" placeholder="Uygulama ara" autocomplete="off" aria-label="Uygulama ara">
+      <span class="gl"><i data-lucide="search" style="width:18px;height:18px"></i></span>
+      <input id="q" type="text" placeholder="Uygulama veya hizmet ara (örn. OBİS, yemek, kütüphane)..." autocomplete="off" aria-label="Uygulama ara">
       <kbd>/</kbd>
     </div>
     <div class="p-chips" id="chips" role="group" aria-label="Kategoriler"></div>
   </section>
 
-  
-<div class="p-dashboard">
+  <div class="p-dashboard">
 
-  <!-- SOL PANEL -->
-  <aside class="p-side p-side-left">
-
-    <div class="p-side-card">
-      <div class="p-side-icon">🎓</div>
-      <h3>Dijital Kampüs</h3>
-      <p>
-        Selçuk Üniversitesi dijital hizmetlerine
-        tek portal üzerinden ulaş.
-      </p>
-    </div>
-
-    <div class="p-side-card">
-      <h3>Portal Kullanımı</h3>
-
-      <div class="p-side-line">
-        <span>🔍</span> Uygulama ara
+    <!-- SOL PANEL -->
+    <aside class="p-side p-side-left">
+      <div class="p-side-card">
+        <div class="p-side-icon"><i data-lucide="user-check" style="width:20px;height:20px"></i></div>
+        <h3>Hesabım</h3>
+        <p style="margin-bottom:10px">Kurumsal profil bilgileri ve şifre değiştirme işlemleri.</p>
+        <button type="button" class="p-side-action" id="actProfile"><i data-lucide="id-card" style="width:16px;height:16px"></i> Hesap Bilgilerim</button>
       </div>
 
-      <div class="p-side-line">
-        <span>★</span> Favorilerine ekle
+      <div class="p-side-card">
+        <h3>Hızlı İşlemler</h3>
+        <button type="button" class="p-side-action" id="actSearch"><i data-lucide="search" style="width:16px;height:16px"></i> Uygulama ara</button>
+        <button type="button" class="p-side-action" id="actFavs"><i data-lucide="star" style="width:16px;height:16px"></i> Sık kullanılanlar</button>
+        <button type="button" class="p-side-action" id="actAll"><i data-lucide="layout-grid" style="width:16px;height:16px"></i> Tüm kategoriler</button>
+      </div>
+    </aside>
+
+    <!-- ORTA ALAN -->
+    <main class="p-main" id="out"></main>
+
+    <!-- SAĞ PANEL -->
+    <aside class="p-side">
+      <div class="p-side-card">
+        <div class="p-side-icon"><i data-lucide="lock" style="width:20px;height:20px"></i></div>
+        <h3>Oturum Durumu</h3>
+        <div class="p-side-line">
+          <span class="p-status-dot" id="statusDot"></span>
+          <span id="statusText">Portal oturumu aktif</span>
+        </div>
+        <p id="sessionInfo" style="margin:8px 0 10px">Merkezi portal oturumunuz aktif.</p>
+        <button type="button" class="p-side-action" id="actExtend"><i data-lucide="refresh-cw" style="width:16px;height:16px"></i> Oturum Süresini Uzat</button>
       </div>
 
-      <div class="p-side-line">
-        <span>📂</span> Kategorileri kullan
-      </div>
-    </div>
-
-  </aside>
-
-  <!-- ORTA ALAN -->
-  <main class="p-main" id="out"></main>
-
-  <!-- SAĞ PANEL -->
-  <aside class="p-side">
-
-    <div class="p-side-card">
-      <div class="p-side-icon">🔐</div>
-      <h3>Oturum Durumu</h3>
-
-      <div class="p-side-line">
-        <span class="p-status-dot"></span>
-        Portal oturumu aktif
+      <div class="p-side-card">
+        <div class="p-side-icon"><i data-lucide="qr-code" style="width:20px;height:20px"></i></div>
+        <h3>Kampüs Geçişi</h3>
+        <p style="margin-bottom:10px">Turnike geçiş modülüne şifresiz doğrudan bağlanın.</p>
+        <button type="button" class="p-side-action" id="actTurnike"><i data-lucide="arrow-right" style="width:16px;height:16px"></i> Turnike Geçişini Aç</button>
       </div>
 
-      <p>
-        Merkezi portal oturumunuz üzerinden
-        uygulamalara erişebilirsiniz.
-      </p>
-    </div>
+      <div class="p-side-card">
+        <div class="p-side-icon"><i data-lucide="shield-check" style="width:20px;height:20px"></i></div>
+        <h3>Güvenli Erişim</h3>
+        <p>Ortak bilgisayarlarda işiniz bittiğinde çıkış yapmayı unutmayın.</p>
+      </div>
+    </aside>
 
-    <div class="p-side-card">
-      <div class="p-side-icon">💡</div>
-      <h3>Bilgi Köşesi</h3>
-      <p>
-        Sık kullandığınız uygulamaların
-        yanındaki yıldız simgesini seçerek
-        favorilerinize ekleyebilirsiniz.
-      </p>
-    </div>
+  </div>
 
-    <div class="p-side-card">
-      <div class="p-side-icon">🛡️</div>
-      <h3>Güvenli Erişim</h3>
-      <p>
-        İşiniz bittiğinde hesabınızın
-        güvenliği için çıkış yapmayı unutmayın.
-      </p>
-    </div>
-
-  </aside>
+  <div class="p-empty hidden" id="empty">Aramanıza uygun uygulama bulunamadı.</div>
+  <p class="p-hint" id="hint">İpucu: Sık kullandığın uygulamaların yanındaki yıldıza bas.</p>
 
 </div>
 
-<div class="p-empty hidden" id="empty">
-  Aramanıza uygun uygulama bulunamadı.
+<!-- HESAP BİLGİLERİ PENCERESİ -->
+<div class="modal-veil" id="accModal">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="accTitle">
+    <div class="modal-hd">
+      <h3 id="accTitle">Hesap Bilgilerim</h3>
+      <button type="button" class="modal-x" id="closeAcc" aria-label="Kapat">✕</button>
+    </div>
+
+    <div class="acc-head">
+      <div class="acc-av" id="mAvatar"></div>
+      <div>
+        <b id="mName"></b>
+        <span id="mRoleUnit"></span>
+      </div>
+    </div>
+
+    <div class="acc-sec-title">Kurumsal Kimlik Bilgileri</div>
+    <div class="acc-grid">
+      <div class="acc-row"><span>Kullanıcı Adı</span><b id="mUser"></b></div>
+      <div class="acc-row"><span>Kurumsal E-Posta</span><b id="mEmail"></b></div>
+      <div class="acc-row"><span id="mNoLabel">Öğrenci / Sicil No</span><b id="mNo"></b></div>
+      <div class="acc-row"><span>Fakülte / Birim</span><b id="mUnit"></b></div>
+      <div class="acc-row"><span>Yetki Rolü</span><b id="mRole"></b></div>
+      <div class="acc-row"><span>Oturum Bitişi</span><b id="mExp"></b></div>
+    </div>
+
+    <div class="acc-lock-note">
+      <i data-lucide="info" style="width:16px;height:16px;flex:none;margin-top:2px;color:#7a5c00"></i>
+      <span>Kurumsal kimlik, e-posta ve birim bilgileriniz merkezi kayıt sisteminden otomatik alınır; değişiklik talepleri için Öğrenci İşleri veya Bilgi İşlem Daire Başkanlığı ile iletişime geçiniz.</span>
+    </div>
+
+    <div class="acc-sec-title">Şifre Değiştir</div>
+    <div class="acc-pw-box" id="pwLocalBox">
+      <form id="pwForm">
+        <label for="curPw">Mevcut Şifre</label>
+        <input id="curPw" type="password" autocomplete="current-password" required>
+        <label for="newPw">Yeni Şifre</label>
+        <input id="newPw" type="password" autocomplete="new-password" required>
+        <p class="hint" style="margin:4px 0 0">En az 8 karakter; büyük harf, küçük harf ve rakam içermeli.</p>
+        <label for="newPw2">Yeni Şifre (Tekrar)</label>
+        <input id="newPw2" type="password" autocomplete="new-password" required>
+        <button type="submit" class="primary">Şifreyi Güncelle</button>
+        <div class="msg" id="pwMsg" style="margin-top:10px;font-size:13px"></div>
+      </form>
+    </div>
+
+    <div class="acc-pw-box hidden" id="pwLdapBox">
+      <p style="margin:0 0 12px;font-size:13.5px;color:#555;line-height:1.5">
+        Kurumsal şifre değişikliği Selçuk Üniversitesi Bilgi İşlem Daire Başkanlığı şifre portalı üzerinden gerçekleştirilir.
+      </p>
+      <a id="bidbPwLink" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:10px 16px;background:var(--yellow);color:#1c2230;font-weight:700;font-size:13.5px;border-radius:12px;text-decoration:none">
+        BİDB Şifre Portalına Git ↗
+      </a>
+    </div>
+  </div>
 </div>
 
-<p class="p-hint" id="hint">
-  İpucu: Sık kullandığın uygulamaların yanındaki yıldıza bas.
-</p>
-
-</div>
 <div class="p-toast" id="toast" role="status"></div>
 
 <script>
 const $ = id => document.getElementById(id);
+let currentUser = null;
 let allApps = [];
 let cat = 'Tümü';
+let favs = [];
+let fKey = 'sso_favs';
 
-// Uygulamaların grupları (id → grup). Listede olmayan uygulama "Diğer" grubuna düşer.
+const roleNames = { student: 'Öğrenci', academic: 'Akademik personel', staff: 'İdari personel', admin: 'Sistem Yöneticisi' };
+
 const GROUPS = [
   ['Akademik',          ['obis', 'dersim', 'takvim', 'uzaktan-egitim', 'yatay-gecis', 'enstitu-sinav', 'subel']],
   ['Günlük yaşam',      ['yemekhane', 'kutuphane', 'kutuphane-rez', 'kampus', 'turnike', 'eposta', 'kimlik-basvuru']],
@@ -307,16 +304,13 @@ const GROUPS = [
 ];
 const groupOf = id => (GROUPS.find(g => g[1].includes(id)) || ['Diğer'])[0];
 
-// Sık kullanılanlar tarayıcıda saklanır (yalnızca bu kullanıcının cihazında)
-let favs = [];
-const FKEY = 'sso_favs';
-try { favs = JSON.parse(localStorage.getItem(FKEY) || '[]'); } catch { favs = []; }
-const saveFavs = () => { try { localStorage.setItem(FKEY, JSON.stringify(favs)); } catch {} };
+const loadFavs = () => { try { favs = JSON.parse(localStorage.getItem(fKey) || '[]'); } catch { favs = []; } };
+const saveFavs = () => { try { localStorage.setItem(fKey, JSON.stringify(favs)); } catch {} };
 
 async function api(url, opts) {
   const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(data.error || 'hata'), { status: r.status });
+  if (!r.ok) throw Object.assign(new Error(data.message || data.error || 'hata'), { status: r.status });
   return data;
 }
 
@@ -326,12 +320,17 @@ function toast(msg) {
 }
 
 async function launch(a, li) {
-  li.classList.add('busy');
+  if (li) li.classList.add('busy');
   try {
-    const { redirect } = await api('/api/launch', { method: 'POST', body: JSON.stringify({ appId: a.id }) });
-    location.href = redirect;   // uygulama otomatik açılır
+    const res = await api('/api/launch', { method: 'POST', body: JSON.stringify({ appId: a.id }) });
+    if (res.external) {
+      if (li) li.classList.remove('busy');
+      window.open(res.redirect, '_blank', 'noopener');
+    } else {
+      location.href = res.redirect;
+    }
   } catch (e) {
-    li.classList.remove('busy');
+    if (li) li.classList.remove('busy');
     if (e.status === 401) location.href = '/';
     else toast('Uygulama açılamadı. Lütfen tekrar deneyin.');
   }
@@ -340,12 +339,42 @@ async function launch(a, li) {
 function item(a) {
   const li = document.createElement('li');
   li.className = 'p-item';
-  const open = document.createElement('button');
-  open.className = 'p-open';
-  open.innerHTML = '<span class="p-ic"></span><span class="p-name"></span>';
-  open.children[0].textContent = a.icon;
-  open.children[1].textContent = a.name;
-  open.onclick = () => launch(a, li);
+  const openBtn = document.createElement('button');
+  openBtn.className = 'p-open';
+
+  const icBox = document.createElement('span');
+  icBox.className = 'p-ic';
+  const icEl = document.createElement('i');
+  icEl.setAttribute('data-lucide', a.icon || 'app-window');
+  icBox.appendChild(icEl);
+
+  const meta = document.createElement('div');
+  meta.className = 'p-meta';
+
+  const titleRow = document.createElement('div');
+  titleRow.className = 'p-title-row';
+
+  const nameEl = document.createElement('span');
+  nameEl.className = 'p-name';
+  nameEl.textContent = a.name;
+
+  const badge = document.createElement('span');
+  badge.className = 'p-badge ' + (a.sso ? 'sso' : 'ext');
+  badge.textContent = a.sso ? 'SSO' : 'Dış ↗';
+
+  titleRow.append(nameEl, badge);
+  meta.appendChild(titleRow);
+
+  if (a.desc) {
+    const descEl = document.createElement('div');
+    descEl.className = 'p-desc';
+    descEl.textContent = a.desc;
+    meta.appendChild(descEl);
+  }
+
+  openBtn.append(icBox, meta);
+  openBtn.onclick = () => launch(a, li);
+
   const star = document.createElement('button');
   const on = favs.includes(a.id);
   star.className = 'p-star';
@@ -356,7 +385,7 @@ function item(a) {
     favs = on ? favs.filter(x => x !== a.id) : [...favs, a.id];
     saveFavs(); render();
   };
-  li.append(open, star);
+  li.append(openBtn, star);
   return li;
 }
 
@@ -371,8 +400,8 @@ function section(title, apps, extraClass) {
 }
 
 function renderChips() {
-  const names = ['Tümü', ...new Set(allApps.map(a => groupOf(a.id)))];
-  const order = ['Tümü', ...GROUPS.map(g => g[0]), 'Diğer'];
+  const names = ['Tümü', 'Sık Kullanılanlar', ...new Set(allApps.map(a => groupOf(a.id)))];
+  const order = ['Tümü', 'Sık Kullanılanlar', ...GROUPS.map(g => g[0]), 'Diğer'];
   names.sort((x, y) => order.indexOf(x) - order.indexOf(y));
   $('chips').innerHTML = '';
   names.forEach(n => {
@@ -387,11 +416,17 @@ function renderChips() {
 function render() {
   const q = $('q').value.trim().toLocaleLowerCase('tr');
   const out = $('out'); out.innerHTML = '';
-  let list = allApps.filter(a => a.name.toLocaleLowerCase('tr').includes(q));
+  let list = allApps.filter(a =>
+    a.name.toLocaleLowerCase('tr').includes(q) ||
+    (a.desc && a.desc.toLocaleLowerCase('tr').includes(q))
+  );
   let shown = 0;
 
-  if (q) {                       // arama: gruplara bakmadan düz liste
+  if (q) {
     out.appendChild(section('Sonuçlar', list)); shown = list.length;
+  } else if (cat === 'Sık Kullanılanlar') {
+    const pins = favs.map(id => allApps.find(a => a.id === id)).filter(Boolean);
+    if (pins.length) { out.appendChild(section('Sık kullandıklarım', pins, 'p-pins')); shown = pins.length; }
   } else {
     const pins = favs.map(id => allApps.find(a => a.id === id)).filter(Boolean);
     if (cat === 'Tümü' && pins.length) { out.appendChild(section('Sık kullandıklarım', pins, 'p-pins')); shown += pins.length; }
@@ -403,6 +438,7 @@ function render() {
   }
   $('empty').classList.toggle('hidden', shown > 0);
   $('hint').classList.toggle('hidden', favs.length > 0 || !!q);
+  if (window.lucide) lucide.createIcons();
 }
 
 function greeting() {
@@ -410,27 +446,116 @@ function greeting() {
   return h < 6 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar';
 }
 
+function initials(name) {
+  return String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]?.toLocaleUpperCase('tr') || '').join('');
+}
+
+function updateSessionUI(exp) {
+  if (!exp) return;
+  const mins = Math.max(1, Math.round((exp * 1000 - Date.now()) / 60000));
+  $('sessionInfo').textContent = `Oturumunuz aktif (yaklaşık ${mins} dk kaldı).`;
+  const d = new Date(exp * 1000);
+  $('mExp').textContent = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function openAccountModal() {
+  if (!currentUser) return;
+  $('mAvatar').textContent = initials(currentUser.name);
+  $('mName').textContent = currentUser.name;
+  $('mRoleUnit').textContent = [roleNames[currentUser.role], currentUser.unit].filter(Boolean).join(' · ');
+  $('mUser').textContent = currentUser.sub;
+  $('mEmail').textContent = currentUser.email || '-';
+  $('mNoLabel').textContent = currentUser.role === 'student' ? 'Öğrenci Numarası' : 'Personel Sicil No';
+  $('mNo').textContent = currentUser.no || '-';
+  $('mUnit').textContent = currentUser.unit || '-';
+  $('mRole').textContent = roleNames[currentUser.role] || currentUser.role;
+  updateSessionUI(currentUser.exp);
+
+  const isLdap = currentUser.mode === 'ldap';
+  $('pwLocalBox').classList.toggle('hidden', isLdap);
+  $('pwLdapBox').classList.toggle('hidden', !isLdap);
+  if (isLdap && currentUser.bidbPasswordUrl) $('bidbPwLink').href = currentUser.bidbPasswordUrl;
+
+  $('pwMsg').textContent = '';
+  $('pwForm').reset();
+  $('accModal').classList.add('on');
+  if (window.lucide) lucide.createIcons();
+}
+
+$('openProfile').onclick = openAccountModal;
+$('actProfile').onclick = openAccountModal;
+$('closeAcc').onclick = () => $('accModal').classList.remove('on');
+$('accModal').onclick = e => { if (e.target.id === 'accModal') $('accModal').classList.remove('on'); };
+
+$('pwForm').onsubmit = async e => {
+  e.preventDefault();
+  const msg = $('pwMsg');
+  if ($('newPw').value !== $('newPw2').value) {
+    msg.className = 'msg err'; msg.textContent = 'Yeni şifreler birbiriyle eşleşmiyor.'; return;
+  }
+  const btn = e.submitter; btn.disabled = true;
+  try {
+    await api('/api/change-password', {
+      method: 'POST',
+      body: JSON.stringify({ currentPassword: $('curPw').value, newPassword: $('newPw').value })
+    });
+    e.target.reset();
+    msg.className = 'msg ok'; msg.textContent = 'Şifreniz başarıyla güncellendi.';
+  } catch (err) {
+    msg.className = 'msg err'; msg.textContent = err.message || 'Şifre değiştirilemedi.';
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+$('actExtend').onclick = async () => {
+  try {
+    const res = await api('/api/session/extend', { method: 'POST' });
+    if (currentUser && res.exp) currentUser.exp = res.exp;
+    updateSessionUI(res.exp);
+    toast('Oturum süresi yenilendi.');
+  } catch {
+    location.href = '/';
+  }
+};
+
+$('actSearch').onclick = () => { $('q').focus(); $('q').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+$('actFavs').onclick = () => { $('q').value = ''; cat = 'Sık Kullanılanlar'; renderChips(); render(); };
+$('actAll').onclick = () => { $('q').value = ''; cat = 'Tümü'; renderChips(); render(); };
+$('actTurnike').onclick = () => {
+  const t = allApps.find(a => a.id === 'turnike');
+  if (t) launch(t); else toast('Turnike modülüne erişim yetkiniz yok.');
+};
+
 async function init() {
   try {
-    const me = await api('/api/me');
-    const roleNames = { student: 'Öğrenci', academic: 'Akademik personel', staff: 'İdari personel', admin: 'Yönetici' };
-    $('uname').textContent = me.name;
-    $('urole').textContent = [roleNames[me.role], me.unit].filter(Boolean).join(' · ');
+    currentUser = await api('/api/me');
+    fKey = 'sso_favs_' + (currentUser.sub || 'default');
+    loadFavs();
+
+    $('uname').textContent = currentUser.name;
+    $('urole').textContent = [roleNames[currentUser.role], currentUser.unit].filter(Boolean).join(' · ');
+    $('uavatar').textContent = initials(currentUser.name);
     $('greet').textContent = greeting();
-    // Unvan(lar) + ilk ad: "Dr. Mehmet Kaya" -> "Dr. Mehmet"
-       $('first').textContent = me.name || '';
+    $('first').textContent = currentUser.name || '';
+    updateSessionUI(currentUser.exp);
+
     allApps = await api('/api/apps');
     $('count').textContent = allApps.length + ' uygulamaya tek şifreyle erişebilirsin.';
     renderChips(); render();
   } catch (e) {
-    location.href = '/';   // oturum yoksa giriş sayfasına
+    location.href = '/';
   }
 }
 
 $('q').oninput = render;
 document.addEventListener('keydown', e => {
-  if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
-  else if (e.key === 'Escape') { $('q').value = ''; $('q').blur(); render(); }
+  if (e.key === '/' && document.activeElement !== $('q') && !$('accModal').classList.contains('on')) {
+    e.preventDefault(); $('q').focus();
+  } else if (e.key === 'Escape') {
+    if ($('accModal').classList.contains('on')) $('accModal').classList.remove('on');
+    else { $('q').value = ''; $('q').blur(); render(); }
+  }
 });
 $('logout').onclick = async () => { await api('/api/logout', { method: 'POST' }); location.href = '/'; };
 init();
