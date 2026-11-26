@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selçuk Tek Şifre – Giriş</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <img class="logo" src="/logo.png" alt="Selçuk Üniversitesi" onerror="this.remove()">
+    <div>
+      <h1>Selçuk Üniversitesi</h1>
+      <p class="sub">Tek şifre ile tüm uygulamalara giriş</p>
+    </div>
+  </div>
+
+  <!-- GİRİŞ -->
+  <form class="card" id="loginView">
+    <h2 style="margin-top:0">Giriş Yap</h2>
+    <label for="l_id">Kullanıcı adı veya e-posta</label>
+    <input id="l_id" autocomplete="username" required>
+    <label for="l_pw">Şifre</label>
+    <input id="l_pw" type="password" autocomplete="current-password" required>
+    <button class="primary" type="submit">Giriş Yap</button>
+    <div class="msg err" id="l_msg"></div>
+    <div class="links">
+      <button type="button" class="link" data-go="forgotView">Şifremi unuttum</button>
+      <button type="button" class="link" data-go="registerView">Kayıt ol</button>
+    </div>
+    <p class="hint">Demo hesaplar: ogrenci1, akademisyen1, personel1, admin1 · Şifre: Demo.Selcuk#2026</p>
+  </form>
+
+  <!-- KAYIT OL -->
+  <form class="card hidden" id="registerView">
+    <h2 style="margin-top:0">Kayıt Ol</h2>
+    <label for="r_name">Ad Soyad</label>
+    <input id="r_name" autocomplete="name" required>
+    <label for="r_email">Üniversite e-postası</label>
+    <input id="r_email" type="email" autocomplete="email" placeholder="ornek@ogr.selcuk.edu.tr" required>
+    <div id="r_roleBox" class="hidden">
+      <label for="r_role">Görev türü</label>
+      <select id="r_role">
+        <option value="academic">Akademik personel</option>
+        <option value="staff">İdari personel</option>
+      </select>
+    </div>
+    <label for="r_user">Kullanıcı adı</label>
+    <input id="r_user" autocomplete="username" required>
+    <label for="r_pw">Şifre</label>
+    <input id="r_pw" type="password" autocomplete="new-password" required>
+    <p class="hint">En az 8 karakter; büyük harf, küçük harf ve rakam içermeli.</p>
+    <label for="r_pw2">Şifre (tekrar)</label>
+    <input id="r_pw2" type="password" autocomplete="new-password" required>
+    <button class="primary" type="submit">Kayıt Ol</button>
+    <div class="msg" id="r_msg"></div>
+    <div class="links"><button type="button" class="link" data-go="loginView">← Girişe dön</button></div>
+  </form>
+
+  <!-- ŞİFREMİ UNUTTUM -->
+  <form class="card hidden" id="forgotView">
+    <h2 style="margin-top:0">Şifremi Unuttum</h2>
+    <p class="sub">Kullanıcı adınızı veya e-postanızı yazın, size şifre sıfırlama bağlantısı gönderelim.</p>
+    <label for="f_id">Kullanıcı adı veya e-posta</label>
+    <input id="f_id" required>
+    <button class="primary" type="submit">Bağlantı Gönder</button>
+    <div class="msg" id="f_msg"></div>
+    <div class="devbox hidden" id="f_dev"></div>
+    <div class="links"><button type="button" class="link" data-go="loginView">← Girişe dön</button></div>
+  </form>
+
+  <!-- YENİ ŞİFRE (e-postadaki bağlantıdan gelince açılır) -->
+  <form class="card hidden" id="resetView">
+    <h2 style="margin-top:0">Yeni Şifre Belirle</h2>
+    <label for="n_pw">Yeni şifre</label>
+    <input id="n_pw" type="password" autocomplete="new-password" required>
+    <p class="hint">En az 8 karakter; büyük harf, küçük harf ve rakam içermeli.</p>
+    <label for="n_pw2">Yeni şifre (tekrar)</label>
+    <input id="n_pw2" type="password" autocomplete="new-password" required>
+    <button class="primary" type="submit">Şifreyi Değiştir</button>
+    <div class="msg" id="n_msg"></div>
+    <div class="links"><button type="button" class="link" data-go="loginView">← Girişe dön</button></div>
+  </form>
+
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const views = ['loginView', 'registerView', 'forgotView', 'resetView'];
+const errors = {
+  hatali_giris: 'Kullanıcı adı veya şifre hatalı.',
+  cok_fazla_deneme: 'Çok fazla deneme yaptınız. Lütfen 15 dakika sonra tekrar deneyin.',
+  sunucu_hatasi: 'Sunucu hatası. Lütfen daha sonra tekrar deneyin.',
+  eksik_bilgi: 'Lütfen tüm alanları doldurun.'
+};
+
+function show(id) {
+  views.forEach(v => $(v).classList.toggle('hidden', v !== id));
+    // Ekran değişince şifre alanları tekrar gizli olsun
+  document.querySelectorAll('.pw').forEach(w => {
+    w.querySelector('input').type = 'password';
+    w.querySelector('button').textContent = 'Göster';
+  });
+  document.querySelectorAll('.msg').forEach(m => { m.textContent = ''; m.className = 'msg'; });
+  $('f_dev').classList.add('hidden');
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+
+// Her şifre alanının yanına "Göster / Gizle" düğmesi ekle
+document.querySelectorAll('input[type=password]').forEach(inp => {
+  const wrap = document.createElement('div');
+  wrap.className = 'pw';
+  inp.parentNode.insertBefore(wrap, inp);
+  wrap.appendChild(inp);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'toggle';
+  btn.textContent = 'Göster';
+  btn.setAttribute('aria-label', 'Şifreyi göster veya gizle');
+  btn.onclick = () => {
+    const hidden = inp.type === 'password';
+    inp.type = hidden ? 'text' : 'password';
+    btn.textContent = hidden ? 'Gizle' : 'Göster';
+  };
+  wrap.appendChild(btn);
+});
+
+function say(id, text, ok) { const m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+
+async function post(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, data };
+}
+const errText = d => d.message || errors[d.error] || 'İşlem başarısız.';
+
+// Giriş
+$('loginView').onsubmit = async e => {
+  e.preventDefault();
+  const btn = e.submitter; btn.disabled = true;
+  const r = await post('/api/login', { username: $('l_id').value, password: $('l_pw').value });
+  btn.disabled = false;
+  if (r.ok) { $('l_pw').value = ''; location.href = '/portal.html'; }
+  else say('l_msg', errText(r.data), false);
+};
+
+// Kayıt
+$('registerView').onsubmit = async e => {
+  e.preventDefault();
+  if ($('r_pw').value !== $('r_pw2').value) return say('r_msg', 'Şifreler aynı değil.', false);
+  const btn = e.submitter; btn.disabled = true;
+  const r = await post('/api/register', {
+    fullName: $('r_name').value, email: $('r_email').value, username: $('r_user').value, password: $('r_pw').value,
+    role: $('r_role').value
+  });
+  btn.disabled = false;
+  if (r.ok) {
+    e.target.reset();
+    show('loginView');
+    say('l_msg', 'Kayıt başarılı. Şimdi giriş yapabilirsiniz.', true);
+  } else say('r_msg', errText(r.data), false);
+};
+
+// E-posta @ogr. ile bitmiyorsa personel için "görev türü" seçimini göster
+function updateRoleBox() {
+  const v = $('r_email').value.trim().toLowerCase();
+  const isStaffMail = v.includes('@') && !v.endsWith('@ogr.selcuk.edu.tr') && v.endsWith('selcuk.edu.tr');
+  $('r_roleBox').classList.toggle('hidden', !isStaffMail);
+}
+$('r_email').addEventListener('input', updateRoleBox);
+
+// Şifremi unuttum
+$('forgotView').onsubmit = async e => {
+  e.preventDefault();
+  const btn = e.submitter; btn.disabled = true;
+  const r = await post('/api/forgot', { identifier: $('f_id').value });
+  btn.disabled = false;
+  if (!r.ok) return say('f_msg', errText(r.data), false);
+  say('f_msg', 'Bu bilgiyle eşleşen bir hesap varsa, şifre sıfırlama bağlantısı e-postasına gönderildi.', true);
+  // Sadece geliştirme modunda sunucu bağlantıyı cevaba ekler (e-posta altyapısı olmadığı için)
+  if (r.data.devLink) {
+    $('f_dev').classList.remove('hidden');
+    $('f_dev').innerHTML = '<b>Geliştirme modu:</b> e-posta servisi olmadığı için bağlantı burada: ';
+    const a = document.createElement('a'); a.href = r.data.devLink; a.textContent = r.data.devLink;
+    $('f_dev').appendChild(a);
+  }
+};
+
+// Yeni şifre
+const token = new URLSearchParams(location.search).get('token');
+if (token) show('resetView');
+$('resetView').onsubmit = async e => {
+  e.preventDefault();
+  if ($('n_pw').value !== $('n_pw2').value) return say('n_msg', 'Şifreler aynı değil.', false);
+  const btn = e.submitter; btn.disabled = true;
+  const r = await post('/api/reset', { token, password: $('n_pw').value });
+  btn.disabled = false;
+  if (r.ok) {
+    history.replaceState(null, '', '/');
+    e.target.reset();
+    show('loginView');
+    say('l_msg', 'Şifreniz değişti. Yeni şifrenizle giriş yapabilirsiniz.', true);
+  } else say('n_msg', errText(r.data), false);
+};
+
+// Zaten giriş yapılmışsa direkt menüye git
+if (!token) fetch('/api/me').then(r => { if (r.ok) location.href = '/portal.html'; });
+</script>
+</body>
+</html>

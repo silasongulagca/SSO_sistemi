@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selçuk Tek Şifre – Uygulamalar</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { background:#faf9f5; }
+  .p-wrap {  max-width: 1380px;
+  width: calc(100% - 64px);
+  margin: 0 auto;
+  padding: 24px 0 64px; }
+
+  /* Üst çubuk */
+  .p-bar { display:flex; align-items:center; gap:12px; padding-bottom:18px; border-bottom:1px solid #ece8da; }
+  .p-bar .logo { height:40px; width:auto; }
+  .p-brand { font-weight:700; font-size:15px; letter-spacing:.2px; }
+  .p-brand small { display:block; font-weight:400; color:var(--muted); font-size:12px; letter-spacing:0; }
+  .p-spacer { flex:1; }
+  .p-user { display:flex; align-items:center; gap:10px; font-size:13px; text-align:right; line-height:1.3; }
+  .p-user b { display:block; font-size:14px; }
+  .p-user span { color:var(--muted); }
+  .p-out { white-space:nowrap; border:1px solid #e3dec9; background:#fff; border-radius:999px; padding:8px 14px; font-size:13px; cursor:pointer; color:var(--text); }
+  .p-out:hover { background:#f4f0e0; }
+
+  /* Karşılama */
+  .p-hero { padding:36px 0 22px; }
+  .p-hero h1 { font-size:34px; line-height:1.15; margin:0 0 8px; letter-spacing:-.5px; }
+  .p-hero h1 em { font-style:normal; }
+  .p-hero p { margin:0; color:var(--muted); font-size:16px; }
+
+  .p-search { position:relative; margin:22px 0 14px; }
+  .p-search input { width:100%; padding:16px 54px 16px 48px; border:1px solid #e3dec9; border-radius:16px; font-size:16px; background:#fff; }
+  .p-search input:focus { outline:2px solid var(--yellow); border-color:var(--yellow); }
+  .p-search .gl { position:absolute; left:17px; top:50%; transform:translateY(-50%); font-size:17px; opacity:.55; pointer-events:none; }
+  .p-search kbd { position:absolute; right:14px; top:50%; transform:translateY(-50%); border:1px solid #e3dec9; border-bottom-width:2px; border-radius:6px; padding:1px 7px; font-size:12px; color:var(--muted); background:#faf9f5; font-family:inherit; }
+
+  /* Kategori seçici */
+  .p-chips { display:flex; gap:8px; overflow-x:auto; padding:4px 0 6px; margin-bottom:6px; scrollbar-width:none; }
+  .p-chips::-webkit-scrollbar { display:none; }
+  .p-chip { flex:none; border:1px solid #e3dec9; background:#fff; border-radius:999px; padding:8px 16px; font-size:14px; cursor:pointer; color:var(--text); }
+  .p-chip:hover { background:#f4f0e0; }
+  .p-chip[aria-pressed="true"] { background:var(--yellow); border-color:var(--yellow); font-weight:700; }
+
+  /* Bölümler */
+  .p-sec { margin-top:30px; }
+  .p-sec h2 { display:flex; align-items:center; gap:12px; margin:0 0 12px; font-size:12px; letter-spacing:1.2px; text-transform:uppercase; color:#8a8467; font-weight:700; }
+  .p-sec h2::after { content:""; flex:1; height:1px; background:#ece8da; }
+  .p-list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:10px; }
+
+  .p-item { position:relative; display:flex; align-items:center; background:#fff; border:1px solid #ece8da; border-radius:16px; transition:border-color .12s, transform .12s, box-shadow .12s; }
+  .p-item:hover { border-color:var(--yellow); box-shadow:0 4px 14px rgba(224,176,0,.14); transform:translateY(-1px); }
+  .p-open { flex:1; min-width:0; display:flex; align-items:center; gap:14px; padding:12px 8px 12px 12px; background:none; border:0; cursor:pointer; text-align:left; font:inherit; color:inherit; border-radius:16px; }
+  .p-ic { flex:none; width:44px; height:44px; border-radius:14px; background:#fff6cf; display:grid; place-items:center; font-size:22px; }
+  .p-name { font-size:15px; font-weight:600; line-height:1.25; overflow:hidden; text-overflow:ellipsis; }
+  .p-open:focus-visible, .p-star:focus-visible { outline:2px solid var(--yellow); outline-offset:2px; }
+  .p-item.busy { opacity:.6; pointer-events:none; }
+  .p-item.busy .p-name::after { content:" · açılıyor…"; font-weight:400; color:var(--muted); font-size:13px; }
+
+  .p-star { flex:none; border:0; background:none; cursor:pointer; font-size:20px; line-height:1; padding:10px 12px; color:#cfc9b0; border-radius:12px; }
+  .p-star:hover { color:#e0b000; }
+  .p-star[aria-pressed="true"] { color:#e0b000; }
+
+  /* Sık kullanılanlar biraz daha vurgulu */
+  .p-pins .p-item { background:#fffbe8; border-color:#f3dd85; }
+
+  .p-empty { text-align:center; color:var(--muted); padding:44px 0; font-size:15px; }
+  .p-hint { margin-top:34px; font-size:13px; color:var(--muted); text-align:center; }
+
+  .p-toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:#1c2230; color:#fff; padding:12px 18px; border-radius:12px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; }
+  .p-toast.show { opacity:1; }
+
+  @media (max-width:600px) {
+    .p-wrap { padding:14px 14px 48px; }
+    .p-hero { padding-top:26px; }
+    .p-hero h1 { font-size:27px; }
+    .p-user span, .p-brand small { display:none; }
+    .p-search kbd { display:none; }
+    .p-list { grid-template-columns:1fr; }
+  }
+
+
+/* Geniş portal yerleşimi */
+.p-dashboard {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr) 235px;
+  gap: 22px;
+  align-items: start;
+  margin-top: 24px;
+}
+
+.p-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 20px;
+}
+
+.p-side-card {
+  background: #fff;
+  border: 1px solid #ece8da;
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.p-side-card h3 {
+  font-size: 14px;
+  margin: 0 0 14px;
+  color: #353535;
+}
+
+.p-side-card p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #777;
+  margin: 0;
+}
+
+.p-side-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #fff6cf;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  margin-bottom: 12px;
+}
+
+.p-side-line {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  padding: 9px 0;
+  border-bottom: 1px solid #f0eee7;
+  color: #555;
+}
+
+.p-side-line:last-child {
+  border-bottom: 0;
+}
+
+.p-status-dot {
+  width: 8px;
+  height: 8px;
+  background: #39a66a;
+  border-radius: 50%;
+  flex: none;
+}
+
+.p-main {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .p-dashboard {
+    grid-template-columns: minmax(0, 1fr) 230px;
+  }
+  .p-side-left {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .p-wrap {
+    width: auto;
+    margin: 0;
+    padding: 14px 14px 48px;
+  }
+
+  .p-dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  .p-side {
+    position: static;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="p-wrap">
+
+  <header class="p-bar">
+    <img class="logo" src="/logo.png" alt="Selçuk Üniversitesi" onerror="this.remove()">
+    <div class="p-brand">Selçuk Üniversitesi<small>Tek şifre ile tüm uygulamalara giriş</small></div>
+    <div class="p-spacer"></div>
+    <div class="p-user"><div><b id="uname"></b><span id="urole"></span></div></div>
+    <button class="p-out" id="logout">Çıkış yap</button>
+  </header>
+
+  <section class="p-hero">
+    <h1><span id="greet">Merhaba</span>, <em id="first"></em></h1>
+    <p id="count"></p>
+    <div class="p-search">
+      <span class="gl">🔍</span>
+      <input id="q" type="text" placeholder="Uygulama ara" autocomplete="off" aria-label="Uygulama ara">
+      <kbd>/</kbd>
+    </div>
+    <div class="p-chips" id="chips" role="group" aria-label="Kategoriler"></div>
+  </section>
+
+  
+<div class="p-dashboard">
+
+  <!-- SOL PANEL -->
+  <aside class="p-side p-side-left">
+
+    <div class="p-side-card">
+      <div class="p-side-icon">🎓</div>
+      <h3>Dijital Kampüs</h3>
+      <p>
+        Selçuk Üniversitesi dijital hizmetlerine
+        tek portal üzerinden ulaş.
+      </p>
+    </div>
+
+    <div class="p-side-card">
+      <h3>Portal Kullanımı</h3>
+
+      <div class="p-side-line">
+        <span>🔍</span> Uygulama ara
+      </div>
+
+      <div class="p-side-line">
+        <span>★</span> Favorilerine ekle
+      </div>
+
+      <div class="p-side-line">
+        <span>📂</span> Kategorileri kullan
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ORTA ALAN -->
+  <main class="p-main" id="out"></main>
+
+  <!-- SAĞ PANEL -->
+  <aside class="p-side">
+
+    <div class="p-side-card">
+      <div class="p-side-icon">🔐</div>
+      <h3>Oturum Durumu</h3>
+
+      <div class="p-side-line">
+        <span class="p-status-dot"></span>
+        Portal oturumu aktif
+      </div>
+
+      <p>
+        Merkezi portal oturumunuz üzerinden
+        uygulamalara erişebilirsiniz.
+      </p>
+    </div>
+
+    <div class="p-side-card">
+      <div class="p-side-icon">💡</div>
+      <h3>Bilgi Köşesi</h3>
+      <p>
+        Sık kullandığınız uygulamaların
+        yanındaki yıldız simgesini seçerek
+        favorilerinize ekleyebilirsiniz.
+      </p>
+    </div>
+
+    <div class="p-side-card">
+      <div class="p-side-icon">🛡️</div>
+      <h3>Güvenli Erişim</h3>
+      <p>
+        İşiniz bittiğinde hesabınızın
+        güvenliği için çıkış yapmayı unutmayın.
+      </p>
+    </div>
+
+  </aside>
+
+</div>
+
+<div class="p-empty hidden" id="empty">
+  Aramanıza uygun uygulama bulunamadı.
+</div>
+
+<p class="p-hint" id="hint">
+  İpucu: Sık kullandığın uygulamaların yanındaki yıldıza bas.
+</p>
+
+</div>
+<div class="p-toast" id="toast" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let allApps = [];
+let cat = 'Tümü';
+
+// Uygulamaların grupları (id → grup). Listede olmayan uygulama "Diğer" grubuna düşer.
+const GROUPS = [
+  ['Akademik',          ['obis', 'dersim', 'takvim', 'uzaktan-egitim', 'yatay-gecis', 'enstitu-sinav', 'subel']],
+  ['Günlük yaşam',      ['yemekhane', 'kutuphane', 'kutuphane-rez', 'kampus', 'turnike', 'eposta', 'kimlik-basvuru']],
+  ['Sağlık ve destek',  ['hastane', 'selcuk-destek', 'engelli-koord', 'sosyal-sorumluluk', 'sagis']],
+  ['Kampüs ve topluluk',['ogrenci-topluluklari', 'selcuk-etkinlik', 'sanal-tur', 'radyo', 'untv']],
+  ['Kurumsal',          ['web-sitesi', 'gorsel-kimlik', 'aday-ogrenci', 'simer']],
+];
+const groupOf = id => (GROUPS.find(g => g[1].includes(id)) || ['Diğer'])[0];
+
+// Sık kullanılanlar tarayıcıda saklanır (yalnızca bu kullanıcının cihazında)
+let favs = [];
+const FKEY = 'sso_favs';
+try { favs = JSON.parse(localStorage.getItem(FKEY) || '[]'); } catch { favs = []; }
+const saveFavs = () => { try { localStorage.setItem(FKEY, JSON.stringify(favs)); } catch {} };
+
+async function api(url, opts) {
+  const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(data.error || 'hata'), { status: r.status });
+  return data;
+}
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+async function launch(a, li) {
+  li.classList.add('busy');
+  try {
+    const { redirect } = await api('/api/launch', { method: 'POST', body: JSON.stringify({ appId: a.id }) });
+    location.href = redirect;   // uygulama otomatik açılır
+  } catch (e) {
+    li.classList.remove('busy');
+    if (e.status === 401) location.href = '/';
+    else toast('Uygulama açılamadı. Lütfen tekrar deneyin.');
+  }
+}
+
+function item(a) {
+  const li = document.createElement('li');
+  li.className = 'p-item';
+  const open = document.createElement('button');
+  open.className = 'p-open';
+  open.innerHTML = '<span class="p-ic"></span><span class="p-name"></span>';
+  open.children[0].textContent = a.icon;
+  open.children[1].textContent = a.name;
+  open.onclick = () => launch(a, li);
+  const star = document.createElement('button');
+  const on = favs.includes(a.id);
+  star.className = 'p-star';
+  star.textContent = on ? '★' : '☆';
+  star.setAttribute('aria-pressed', on);
+  star.setAttribute('aria-label', a.name + (on ? ' sık kullanılanlardan çıkar' : ' sık kullanılanlara ekle'));
+  star.onclick = () => {
+    favs = on ? favs.filter(x => x !== a.id) : [...favs, a.id];
+    saveFavs(); render();
+  };
+  li.append(open, star);
+  return li;
+}
+
+function section(title, apps, extraClass) {
+  const s = document.createElement('section');
+  s.className = 'p-sec ' + (extraClass || '');
+  const h = document.createElement('h2'); h.textContent = title;
+  const ul = document.createElement('ul'); ul.className = 'p-list';
+  apps.forEach(a => ul.appendChild(item(a)));
+  s.append(h, ul);
+  return s;
+}
+
+function renderChips() {
+  const names = ['Tümü', ...new Set(allApps.map(a => groupOf(a.id)))];
+  const order = ['Tümü', ...GROUPS.map(g => g[0]), 'Diğer'];
+  names.sort((x, y) => order.indexOf(x) - order.indexOf(y));
+  $('chips').innerHTML = '';
+  names.forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'p-chip'; b.textContent = n;
+    b.setAttribute('aria-pressed', n === cat);
+    b.onclick = () => { cat = n; renderChips(); render(); };
+    $('chips').appendChild(b);
+  });
+}
+
+function render() {
+  const q = $('q').value.trim().toLocaleLowerCase('tr');
+  const out = $('out'); out.innerHTML = '';
+  let list = allApps.filter(a => a.name.toLocaleLowerCase('tr').includes(q));
+  let shown = 0;
+
+  if (q) {                       // arama: gruplara bakmadan düz liste
+    out.appendChild(section('Sonuçlar', list)); shown = list.length;
+  } else {
+    const pins = favs.map(id => allApps.find(a => a.id === id)).filter(Boolean);
+    if (cat === 'Tümü' && pins.length) { out.appendChild(section('Sık kullandıklarım', pins, 'p-pins')); shown += pins.length; }
+    const names = cat === 'Tümü' ? [...GROUPS.map(g => g[0]), 'Diğer'] : [cat];
+    for (const n of names) {
+      const apps = list.filter(a => groupOf(a.id) === n);
+      if (apps.length) { out.appendChild(section(n, apps)); shown += apps.length; }
+    }
+  }
+  $('empty').classList.toggle('hidden', shown > 0);
+  $('hint').classList.toggle('hidden', favs.length > 0 || !!q);
+}
+
+function greeting() {
+  const h = new Date().getHours();
+  return h < 6 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : 'İyi akşamlar';
+}
+
+async function init() {
+  try {
+    const me = await api('/api/me');
+    const roleNames = { student: 'Öğrenci', academic: 'Akademik personel', staff: 'İdari personel', admin: 'Yönetici' };
+    $('uname').textContent = me.name;
+    $('urole').textContent = [roleNames[me.role], me.unit].filter(Boolean).join(' · ');
+    $('greet').textContent = greeting();
+    // Unvan(lar) + ilk ad: "Dr. Mehmet Kaya" -> "Dr. Mehmet"
+       $('first').textContent = me.name || '';
+    allApps = await api('/api/apps');
+    $('count').textContent = allApps.length + ' uygulamaya tek şifreyle erişebilirsin.';
+    renderChips(); render();
+  } catch (e) {
+    location.href = '/';   // oturum yoksa giriş sayfasına
+  }
+}
+
+$('q').oninput = render;
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
+  else if (e.key === 'Escape') { $('q').value = ''; $('q').blur(); render(); }
+});
+$('logout').onclick = async () => { await api('/api/logout', { method: 'POST' }); location.href = '/'; };
+init();
+</script>
+</body>
+</html>

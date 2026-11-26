@@ -1,0 +1,62 @@
+[
+  {
+    "username": "ogrenci1",
+    "email": "ogrenci1@ogr.selcuk.edu.tr",
+    "passwordHash": "$2a$10$Qptlh9BwRS9sqKLvELe7jOXHiMMDs1PKPr4H8Ps1mx44ZiMFIHbNu",
+    "fullName": "Ali Veli",
+    "role": "student",
+    "studentNo": "210101001",
+    "faculty": "Teknoloji Fakültesi"
+  },
+  {
+    "username": "personel1",
+    "email": "personel1@selcuk.edu.tr",
+    "passwordHash": "$2a$10$Qptlh9BwRS9sqKLvELe7jOXHiMMDs1PKPr4H8Ps1mx44ZiMFIHbNu",
+    "fullName": "Ayşe Yılmaz",
+    "role": "staff",
+    "staffNo": "P-4521",
+    "faculty": "Bilgi İşlem Daire Başkanlığı"
+  },
+  {
+    "username": "akademisyen1",
+    "email": "akademisyen1@selcuk.edu.tr",
+    "passwordHash": "$2a$10$Qptlh9BwRS9sqKLvELe7jOXHiMMDs1PKPr4H8Ps1mx44ZiMFIHbNu",
+    "fullName": "Dr. Mehmet Kaya",
+    "role": "academic",
+    "staffNo": "A-1034",
+    "faculty": "Teknoloji Fakültesi"
+  },
+  {
+    "username": "admin1",
+    "email": "admin1@selcuk.edu.tr",
+    "passwordHash": "$2a$10$Qptlh9BwRS9sqKLvELe7jOXHiMMDs1PKPr4H8Ps1mx44ZiMFIHbNu",
+    "fullName": "Sistem Yöneticisi",
+    "role": "admin",
+    "staffNo": "Y-0001",
+    "faculty": "Bilgi İşlem Daire Başkanlığı"
+  },
+  {
+    "username": "silademo1",
+    "email": "sila@ogr.selcuk.edu.tr",
+    "passwordHash": "$2a$10$MgDcIolb0vZt/nEd0qMpduVYcuDJFyG/xazSjbItV5rNw3gs1F5uy",
+    "fullName": "sıla",
+    "role": "student",
+    "faculty": ""
+  },
+  {
+    "username": "selahattin",
+    "email": "salan@selcuk.edu.tr",
+    "passwordHash": "$2a$10$a5OU0pP0hRDGpqaAabkfher2Fm2RBowht2Og9QCZBjktAJ2p4XM.u",
+    "fullName": "Selahattin Alan",
+    "role": "academic",
+    "faculty": ""
+  },
+  {
+    "username": "berivan",
+    "email": "12345@ogr.selcuk.edu.tr",
+    "passwordHash": "$2a$10$prGDdps74D7q9JzMggc5WeAL4TJoeis/veGt3SnV1sECNCQcDhkam",
+    "fullName": "Berivan",
+    "role": "student",
+    "faculty": ""
+  }
+]

@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turnike Geçiş Modülü</title>
+<style>
+  :root { --y:#FDC70F; --y-soft:#fff6cf; --y-bg:#fff9e3; --ink:#1c2230; --muted:#6b7280; --line:#ece8da; --ok:#1e8449; --ok-bg:#e3f1e6; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:#e9e6da; }
+  .app { max-width:430px; min-height:100vh; margin:0 auto; background:#fff; position:relative; padding-bottom:40px; }
+  svg { display:block; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* Üst çubuk */
+  .hd { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:14px; padding:14px 16px; background:#fff; border-bottom:1px solid var(--line); }
+  .sq { flex:none; width:46px; height:46px; border:2px solid var(--ink); border-radius:14px; display:grid; place-items:center; background:#fff; cursor:pointer; color:var(--ink); }
+  .sq svg { width:22px; height:22px; }
+  .hd h1 { margin:0; font-size:18px; line-height:1.2; }
+  .hd small { color:#9a9684; font-size:13px; }
+  .hd .grow { flex:1; min-width:0; }
+  .hd .sq.soft { border-color:transparent; }
+
+  /* SSO bilgi şeridi: şifre sorulmadan kim olduğumuz */
+  .sso { margin:14px 16px 0; padding:10px 14px; border-radius:14px; background:var(--ok-bg); color:#1b5e32; font-size:13px; line-height:1.4; }
+  .sso b { font-weight:700; }
+
+  .hero { text-align:center; padding:26px 22px 8px; }
+  .hero .disc { width:128px; height:128px; border-radius:50%; background:var(--y-soft); margin:0 auto 26px; display:grid; place-items:center; }
+  .hero .disc svg { width:72px; height:72px; color:#2b2f3a; }
+  .hero h2 { margin:0 0 12px; font-size:27px; }
+  .hero p { margin:0; color:#6f6c5c; font-size:16px; line-height:1.55; }
+
+  .cta { display:flex; gap:14px; padding:26px 20px 28px; }
+  .go { flex:1; display:flex; align-items:center; justify-content:center; gap:12px; border:0; background:var(--y); border-radius:20px; padding:19px 12px; font:inherit; font-size:18px; font-weight:700; color:var(--ink); cursor:pointer; }
+  .go svg { width:26px; height:26px; }
+  .go:active { transform:scale(.98); }
+  .info { flex:none; width:80px; border:0; border-radius:20px; background:var(--y-bg); color:var(--y); display:grid; place-items:center; cursor:pointer; }
+  .info svg { width:30px; height:30px; }
+
+  .sec { border-top:1px solid var(--line); padding:26px 20px 6px; }
+  .sec h3 { margin:0 0 18px; font-size:25px; }
+  .last { display:flex; align-items:center; gap:18px; background:var(--y-bg); border-radius:22px; padding:18px; }
+  .last .ic { flex:none; width:58px; height:58px; border-radius:16px; background:#fff; display:grid; place-items:center; color:var(--y); }
+  .last .ic svg { width:30px; height:30px; }
+  .last b { display:block; font-size:20px; margin-bottom:4px; }
+  .last span { color:#7a7664; font-size:16px; }
+
+  .tip { display:flex; gap:18px; align-items:flex-start; padding:18px 0; }
+  .tip + .tip { border-top:1px solid var(--line); }
+  .tip .ic { flex:none; width:54px; height:54px; border-radius:16px; background:var(--y-bg); display:grid; place-items:center; color:var(--y); }
+  .tip .ic svg { width:28px; height:28px; }
+  .tip b { display:block; font-size:19px; margin-bottom:6px; }
+  .tip span { color:#7a7664; font-size:16px; line-height:1.5; }
+
+  /* Alttan açılan pencere */
+  .veil { position:fixed; inset:0; background:rgba(0,0,0,.52); z-index:20; display:none; align-items:flex-end; justify-content:center; }
+  .veil.on { display:flex; }
+  .sheet { width:100%; max-width:430px; background:#fff; border-radius:30px 30px 0 0; padding:12px 20px 26px; animation:up .22s ease-out; }
+  @keyframes up { from { transform:translateY(40px); opacity:.4; } to { transform:none; opacity:1; } }
+  .grab { width:48px; height:5px; border-radius:3px; background:#d9d6c8; margin:0 auto 22px; }
+  .sheet .big { width:64px; height:64px; border-radius:50%; background:var(--y-soft); display:grid; place-items:center; margin:0 auto 14px; color:var(--y); }
+  .sheet .big svg { width:34px; height:34px; }
+  .sheet h4 { text-align:center; margin:0 0 6px; font-size:24px; }
+  .sheet .sub { text-align:center; color:var(--muted); font-size:15px; margin:0 0 20px; padding-bottom:20px; border-bottom:1px solid var(--line); }
+  .perm { display:flex; align-items:center; gap:16px; padding:16px; border-radius:20px; border:2px solid var(--line); background:#faf9f5; }
+  .perm.ok { border-color:#bcd9c4; background:var(--ok-bg); }
+  .perm .ic { flex:none; width:52px; height:52px; border-radius:50%; background:#efece0; display:grid; place-items:center; color:#8a8467; }
+  .perm.ok .ic { background:#cfe6d5; color:var(--ok); }
+  .perm .ic svg { width:26px; height:26px; }
+  .perm div { flex:1; font-size:14px; color:#5d6b60; line-height:1.4; }
+  .perm div b { display:block; font-size:18px; color:var(--ink); margin-bottom:3px; }
+  .perm .st { flex:none; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:#e4e1d3; color:#fff; }
+  .perm.ok .st { background:var(--ok); }
+  .perm .st svg { width:22px; height:22px; stroke-width:2.4; }
+  .btns { display:flex; gap:12px; margin-top:22px; }
+  .btns button { flex:1; border-radius:20px; padding:17px; font:inherit; font-size:18px; font-weight:700; cursor:pointer; }
+  .btns .ghost { background:#fff; border:2px solid var(--line); color:#5d5a4a; }
+  .btns .main { background:var(--y); border:0; color:var(--ink); }
+  .msg { margin-top:14px; min-height:18px; font-size:14px; color:#b03a2e; text-align:center; }
+
+  .res .big { background:var(--ok-bg); color:var(--ok); }
+  .rows { margin:8px 0 0; }
+  .row { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--line); font-size:16px; }
+  .row span { color:var(--muted); }
+  .row b { text-align:right; word-break:break-word; }
+
+  /* Tarayıcı ekranı */
+  .scan { position:fixed; inset:0; z-index:30; background:#111; display:none; }
+  .scan.on { display:block; }
+  .scan video { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .scan .shade { position:absolute; inset:0; background:rgba(0,0,0,.35); }
+  .top { position:absolute; top:max(16px, env(safe-area-inset-top)); left:16px; right:16px; display:flex; align-items:center; justify-content:center; }
+  .top .back { position:absolute; left:0; width:46px; height:46px; border-radius:14px; border:1px solid rgba(255,255,255,.25); background:rgba(0,0,0,.55); color:#fff; display:grid; place-items:center; cursor:pointer; }
+  .top .back svg { width:22px; height:22px; }
+  .pill { background:rgba(20,20,20,.72); color:#fff; border:1px solid rgba(255,255,255,.2); border-radius:18px; padding:12px 26px; font-weight:700; font-size:18px; }
+  .hint { position:absolute; top:100px; left:16px; right:16px; text-align:center; background:rgba(20,20,20,.72); color:#fff; border:1px solid rgba(255,255,255,.15); border-radius:20px; padding:18px 14px; font-size:19px; font-weight:700; }
+  .hint small { display:block; font-weight:400; font-size:13px; margin-top:6px; color:#ddd; }
+  .frame { position:absolute; left:50%; top:46%; width:min(68vw, 290px); aspect-ratio:1; transform:translate(-50%,-50%); }
+  .frame i { position:absolute; width:46px; height:46px; border:5px solid var(--y); }
+  .frame i:nth-child(1) { left:0; top:0; border-right:0; border-bottom:0; border-top-left-radius:22px; }
+  .frame i:nth-child(2) { right:0; top:0; border-left:0; border-bottom:0; border-top-right-radius:22px; }
+  .frame i:nth-child(3) { left:0; bottom:0; border-right:0; border-top:0; border-bottom-left-radius:22px; }
+  .frame i:nth-child(4) { right:0; bottom:0; border-left:0; border-top:0; border-bottom-right-radius:22px; }
+  .frame::after { content:""; position:absolute; left:8%; right:8%; top:0; height:3px; background:var(--y); border-radius:2px; box-shadow:0 0 12px var(--y); animation:sweep 2.2s ease-in-out infinite alternate; }
+  @keyframes sweep { from { top:6%; } to { top:94%; } }
+  .tools { position:absolute; left:16px; right:16px; bottom:max(22px, env(safe-area-inset-bottom)); background:rgba(20,20,20,.78); border:1px solid rgba(255,255,255,.18); border-radius:30px; padding:14px; }
+  .tools .tr { display:flex; gap:12px; }
+  .tools button.t { flex:1; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.08); color:#fff; border-radius:20px; padding:16px 6px; font:inherit; font-size:16px; font-weight:700; display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer; }
+  .tools svg { width:30px; height:30px; }
+  .tools .demo { display:block; width:100%; margin-top:12px; border:0; background:none; color:#e8e8e8; font:inherit; font-size:14px; text-decoration:underline; cursor:pointer; padding:6px; }
+
+  .toast { position:fixed; left:50%; bottom:28px; transform:translateX(-50%); z-index:50; max-width:90vw; background:#1c2230; color:#fff; padding:12px 18px; border-radius:14px; font-size:14px; opacity:0; pointer-events:none; transition:opacity .2s; text-align:center; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="hd">
+    <button class="sq" id="back" aria-label="Menüye dön"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <div class="grow"><h1>Turnike Geçiş Modülü</h1><small>Selçuk Üniversitesi</small></div>
+    <button class="sq soft" id="topinfo" aria-label="Bilgi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg></button>
+  </header>
+
+  <div class="sso" id="sso">Tek şifre ile giriş yapıldı, şifre sorulmadı.</div>
+
+  <section class="hero">
+    <div class="disc"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.2"/><rect x="14" y="3" width="7" height="7" rx="1.2"/><rect x="3" y="14" width="7" height="7" rx="1.2"/><path d="M14 14h3v3h-3zM20 14v.01M17 20h4M20 17v3"/></svg></div>
+    <h2>QR Geçiş Sistemi</h2>
+    <p>Kampüs içi turnike geçişlerinizi QR kod teknolojisi ile pratik ve modern bir deneyimle gerçekleştirin.</p>
+  </section>
+
+  <div class="cta">
+    <button class="go" id="go"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="8" width="3" height="3"/><rect x="8" y="13" width="3" height="3"/><path d="M13 13h3v3"/></svg>QR Kod ile Geçiş Yap</button>
+    <button class="info" id="info" aria-label="Önemli bilgiler"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg></button>
+  </div>
+
+  <section class="sec">
+    <h3>Son Geçiş Bilgisi</h3>
+    <div class="last">
+      <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg></div>
+      <div><b id="lastUnit">Henüz geçiş yok</b><span id="lastTime">İlk geçişinizi yapın</span></div>
+    </div>
+  </section>
+
+  <section class="sec" id="tips">
+    <h3>Önemli Bilgiler</h3>
+    <div class="tip"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><div><b>Turnike Yakınında Olun</b><span>Geçiş yapmadan önce turnikenin yakınında olduğunuzdan emin olun.</span></div></div>
+    <div class="tip"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"/></svg></div><div><b>QR Kodu Doğru Okutun</b><span>QR kodu okutma alanı içerisinde tutarak okutmaya özen gösterin.</span></div></div>
+    <div class="tip"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b>Geçiş Süresi</b><span>Her geçiş işlemi için belirlenen süre içerisinde geçiş yapın.</span></div></div>
+  </section>
+</div>
+
+<!-- İzin penceresi -->
+<div class="veil" id="permVeil">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="permT">
+    <div class="grab"></div>
+    <div class="big"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3z"/><path d="M12 3v18"/></svg></div>
+    <h4 id="permT">QR Tarama İzinleri</h4>
+    <p class="sub">QR kod tarama ve geçiş kaydı için izinlere ihtiyacımız var</p>
+    <div class="perm" id="perm">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
+      <div><b>Kamera İzni</b>QR kodları okuyabilmek için kamera izni gereklidir.</div>
+      <span class="st"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span>
+    </div>
+    <div class="msg" id="permMsg"></div>
+    <div class="btns">
+      <button class="ghost" id="permNo">Vazgeç</button>
+      <button class="main" id="permYes">→ Devam Et</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sonuç penceresi -->
+<div class="veil" id="resVeil">
+  <div class="sheet res" role="dialog" aria-modal="true" aria-labelledby="resT">
+    <div class="grab"></div>
+    <div class="big"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" style="stroke-width:2.6"/></svg></div>
+    <h4 id="resT">Geçiş onaylandı</h4>
+    <p class="sub" id="resSub" style="border:0;padding:0;margin-bottom:8px">Turnike açıldı, iyi günler.</p>
+    <div class="rows" id="rows"></div>
+    <div class="btns"><button class="main" id="resOk">Tamam</button></div>
+  </div>
+</div>
+
+<!-- QR tarayıcı -->
+<div class="scan" id="scan">
+  <video id="vid" playsinline muted></video>
+  <div class="shade"></div>
+  <div class="top">
+    <button class="back" id="scanBack" aria-label="Geri"><svg viewBox="0 0 24 24" style="stroke:#fff"><path d="m15 5-7 7 7 7"/></svg></button>
+    <div class="pill">QR Tarayıcı</div>
+  </div>
+  <div class="hint">QR kodu çerçeve içine alın<small id="hintSm"></small></div>
+  <div class="frame"><i></i><i></i><i></i><i></i></div>
+  <div class="tools">
+    <div class="tr">
+      <button class="t" id="tFlash"><svg viewBox="0 0 24 24" style="stroke:#fff"><path d="M13 2 5 13h6l-1 9 8-11h-6z"/></svg>Flaş</button>
+      <button class="t" id="tCam"><svg viewBox="0 0 24 24" style="stroke:#fff"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><path d="M9 13a3 3 0 0 1 5-2M15 14a3 3 0 0 1-5 2"/></svg>Kamera</button>
+      <button class="t" id="tHelp"><svg viewBox="0 0 24 24" style="stroke:#fff"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.01"/></svg>Rehber</button>
+    </div>
+    <button class="demo" id="tDemo">Kameranız yok mu? Demo geçişi yap</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+let me = null, stream = null, facing = 'environment', timer = null, torchOn = false, busy = false;
+
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2800);
+}
+const fmt = d => d.toLocaleDateString('tr-TR') + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+const lastKey = () => 'turnike_last_' + (me ? me.sub : '');
+
+function showLast() {
+  let v = null;
+  try { v = JSON.parse(localStorage.getItem(lastKey()) || 'null'); } catch {}
+  $('lastUnit').textContent = v ? v.unit : 'Henüz geçiş yok';
+  $('lastTime').textContent = v ? 'Son geçiş ' + fmt(new Date(v.t)) : 'İlk geçişinizi yapın';
+}
+
+async function init() {
+  const r = await fetch('/demo/turnike/me');
+  if (!r.ok) { location.href = '/portal.html'; return; }   // oturum yoksa menüye
+  me = await r.json();
+  const roles = { student: 'Öğrenci', academic: 'Akademik personel', staff: 'İdari personel', admin: 'Yönetici' };
+  $('sso').innerHTML = '';
+  const b = document.createElement('b'); b.textContent = me.name;
+  $('sso').append('Tek şifre ile giriş yapıldı, şifre sorulmadı. ', b,
+    ' · ' + [roles[me.role], me.no].filter(Boolean).join(' · '));
+  showLast();
+}
+
+/* ---- Pencereler ---- */
+const open = id => $(id).classList.add('on');
+const close = id => $(id).classList.remove('on');
+
+async function cameraState() {
+  try { return (await navigator.permissions.query({ name: 'camera' })).state; } catch { return 'unknown'; }
+}
+async function openPerm() {
+  $('permMsg').textContent = '';
+  $('perm').classList.toggle('ok', (await cameraState()) === 'granted');
+  open('permVeil');
+}
+
+/* ---- Kamera ve tarama ---- */
+function stopCamera() {
+  clearInterval(timer); timer = null; torchOn = false;
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  $('vid').srcObject = null;
+}
+async function startCamera() {
+  stopCamera();
+  stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facing } }, audio: false });
+  $('vid').srcObject = stream;
+  await $('vid').play();
+  if ('BarcodeDetector' in window) {
+    $('hintSm').textContent = '';
+    const det = new BarcodeDetector({ formats: ['qr_code'] });
+    timer = setInterval(async () => {
+      if (busy) return;
+      try {
+        const codes = await det.detect($('vid'));
+        if (codes.length) done(codes[0].rawValue);
+      } catch {}
+    }, 300);
+  } else {
+    $('hintSm').textContent = 'Bu tarayıcı QR okumayı desteklemiyor (Android Chrome’da çalışır). Aşağıdaki demo geçişi kullanabilirsiniz.';
+  }
+}
+async function openScanner() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    $('permMsg').textContent = 'Kamera bu bağlantıda kullanılamıyor (https veya localhost gerekir). Demo geçişini deneyin.';
+    open('scan'); $('hintSm').textContent = 'Kamera kullanılamıyor, demo geçişi yapabilirsiniz.'; return;
+  }
+  try {
+    await startCamera();
+    close('permVeil'); open('scan');
+  } catch (e) {
+    $('perm').classList.remove('ok');
+    $('permMsg').textContent = 'Kamera izni verilmedi. Tarayıcı ayarlarından izin verin ya da demo geçişini kullanın.';
+    open('scan'); close('permVeil'); $('hintSm').textContent = 'Kamera izni yok, demo geçişi yapabilirsiniz.';
+  }
+}
+function closeScanner() { stopCamera(); close('scan'); }
+
+async function done(value) {
+  if (busy) return; busy = true;
+  closeScanner();
+  const now = new Date();
+  try { localStorage.setItem(lastKey(), JSON.stringify({ unit: me.unit || 'Selçuk Üniversitesi', t: now.getTime() })); } catch {}
+  fetch('/demo/turnike/pass', { method: 'POST' }).catch(() => {});
+  const rows = $('rows'); rows.innerHTML = '';
+  const add = (k, v) => { const d = document.createElement('div'); d.className = 'row';
+    const s = document.createElement('span'); s.textContent = k; const b = document.createElement('b'); b.textContent = v;
+    d.append(s, b); rows.appendChild(d); };
+  add('Ad Soyad', me.name); add('Numara', me.no || '-'); add('Birim', me.unit || '-'); add('Saat', fmt(now));
+  add('QR içeriği', value ? (value.length > 48 ? value.slice(0, 48) + '…' : value) : 'Demo geçişi');
+  showLast(); open('resVeil');
+  setTimeout(() => { busy = false; }, 800);
+}
+
+/* ---- Olaylar ---- */
+$('go').onclick = openPerm;
+$('permNo').onclick = () => close('permVeil');
+$('permYes').onclick = openScanner;
+$('scanBack').onclick = closeScanner;
+$('tDemo').onclick = () => done('');
+$('resOk').onclick = () => close('resVeil');
+$('permVeil').onclick = e => { if (e.target.id === 'permVeil') close('permVeil'); };
+$('resVeil').onclick = e => { if (e.target.id === 'resVeil') close('resVeil'); };
+$('back').onclick = () => { location.href = '/portal.html'; };
+const goTips = () => $('tips').scrollIntoView({ behavior: 'smooth' });
+$('info').onclick = goTips; $('topinfo').onclick = goTips;
+$('tCam').onclick = async () => { facing = facing === 'environment' ? 'user' : 'environment'; try { await startCamera(); } catch { toast('Kamera değiştirilemedi.'); } };
+$('tFlash').onclick = async () => {
+  const track = stream && stream.getVideoTracks()[0];
+  const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+  if (!caps.torch) { toast('Bu cihazda flaş desteklenmiyor.'); return; }
+  torchOn = !torchOn;
+  try { await track.applyConstraints({ advanced: [{ torch: torchOn }] }); } catch { toast('Flaş açılamadı.'); }
+};
+$('tHelp').onclick = () => toast('QR kodu çerçevenin içine alın, telefonu sabit tutun.');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeScanner(); close('permVeil'); close('resVeil'); } });
+init();
+</script>
+</body>
+</html>
